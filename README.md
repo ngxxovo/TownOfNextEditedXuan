@@ -139,4 +139,6 @@
 >
 > - Using music
 >
+### :star:[TONE](https://www.github.com/TownofNext-Edited)
+> - Town Of Next Edited Xuan was forked from Town Of Next: Edited
 ---
