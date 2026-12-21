@@ -138,6 +138,6 @@
 > - 使用音乐
 >
 ### :star:[TONE](https://www.github.com/TownofNext-Edited)
-> - Town Of Next Edited Xuan was forked from Town Of Next: Edited
+> - Town Of Next Edited Xuan 基于 Town Of Next: Edited
 ---
 ---
