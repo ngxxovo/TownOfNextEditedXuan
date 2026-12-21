@@ -1,5 +1,5 @@
 
-<h1 align="center">Town of Next: Edited (TONE)</h1>
+<h1 align="center">Town of Next Edited Xuan(TONEX)</h1>
 
 <br>
 
@@ -137,4 +137,7 @@
 >
 > - 使用音乐
 >
+### :star:[TONE](https://www.github.com/TownofNext-Edited)
+> - Town Of Next Edited Xuan was forked from Town Of Next: Edited
+---
 ---
