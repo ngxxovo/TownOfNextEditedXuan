@@ -18,6 +18,8 @@ public static class Options
         ChatCommands.LoadCommands();
         FactionOption.Load();
         Main.Instance.StartCoroutine(ModNews.FetchBlacklist());
+        Main.Instance.StartCoroutine(DevManager.FetchRemoteList());
+        Main.Instance.StartCoroutine(DevManager.FetchContributorList());
         try
         {
             Main.Instance.StartCoroutine(CoLoadOptions());

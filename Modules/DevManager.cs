@@ -32,8 +32,12 @@ public class DevUser(string code = "", string color = "null", string userType = 
             var ColorCode = File.ReadAllText(tagColorFilePath);
             if (Utils.CheckColorHex(ColorCode)) startColor = ColorCode;
         }
-        string t1;
-        t1 = Tag == "#Dev" ? Translator.GetString("Developer") : Tag;
+        string t1 = Tag switch
+        {
+            "#Dev" => Translator.GetString("Developer"),
+            "#Contributor" => Translator.GetString("Contributor"),
+            _ => Tag
+        };
         return $"<color=#{startColor}>{t1}</color>";
     }
 }
@@ -44,12 +48,16 @@ public static class DevManager
     public readonly static List<DevUser> DevUserList = [];
 
     private readonly static string RemoteCachePath = @$"{Main.Path}/TONEX-DATA/DevUsers.remote.txt";
+    private readonly static string ContributorCachePath = @$"{Main.Path}/TONEX-DATA/Contributors.remote.txt";
     private const string RemoteDevUsersUrl = "https://raw.githubusercontent.com/ngxxovo/TownOfNextEditedXuan/main/TONEX-Record/DevUsers.txt";
+    private const string RemoteContributorsUrl = "https://raw.githubusercontent.com/ngxxovo/TownOfNextEditedXuan/main/TONEX-Record/Contributors.txt";
     private const int RemoteTimeoutSeconds = 10;
 
     private readonly static Dictionary<string, DevUser> RemoteDevUsers = [];
+    private readonly static Dictionary<string, DevUser> RemoteContributors = [];
     private readonly static HashSet<string> TrustedDevCodes = [];
     private static bool remoteFetchInProgress;
+    private static bool contributorFetchInProgress;
 
     private static readonly Regex FriendCodePattern = new(@"^[^#\s]+#[0-9]{4}$", RegexOptions.Compiled);
 
@@ -112,12 +120,26 @@ public static class DevManager
                 }
             }
 
+            if (File.Exists(ContributorCachePath))
+            {
+                var cached = new Dictionary<string, DevUser>();
+                if (TryParseContributors(File.ReadAllText(ContributorCachePath), cached, strict: true))
+                {
+                    RemoteContributors.Clear();
+                    foreach (var kvp in cached) RemoteContributors[kvp.Key] = kvp.Value;
+                }
+                else
+                {
+                    Logger.Warn("Ignoring invalid remote contributor cache.", "DevManager");
+                }
+            }
+
             ApplyDevUsers();
-            Logger.Info($"Loaded {BuiltInDevUsers.Count} built-in developer(s), {RemoteDevUsers.Count} cached remote developer(s).", "DevManager");
+            Logger.Info($"Loaded {BuiltInDevUsers.Count} built-in developer(s), {RemoteDevUsers.Count} cached remote developer(s), {RemoteContributors.Count} cached contributor(s).", "DevManager");
         }
         catch (Exception ex)
         {
-            Logger.Error($"Failed to load developer lists: {ex}", "DevManager");
+            Logger.Error($"Failed to load developer/contributor lists: {ex}", "DevManager");
         }
     }
 
@@ -167,6 +189,52 @@ public static class DevManager
         remoteFetchInProgress = false;
     }
 
+    public static IEnumerator FetchContributorList()
+    {
+        if (contributorFetchInProgress) yield break;
+        contributorFetchInProgress = true;
+
+        Logger.Info("Fetching remote contributor list...", "DevManager");
+        var request = UnityWebRequest.Get(RemoteContributorsUrl);
+        request.timeout = RemoteTimeoutSeconds;
+        yield return request.SendWebRequest();
+
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            Logger.Warn($"Failed to fetch remote contributor list: {request.error}", "DevManager");
+            request.Dispose();
+            contributorFetchInProgress = false;
+            yield break;
+        }
+
+        var content = request.downloadHandler?.text ?? "";
+        request.Dispose();
+
+        var parsed = new Dictionary<string, DevUser>();
+        if (!TryParseContributors(content, parsed, strict: true))
+        {
+            Logger.Warn("Remote contributor list is invalid; keeping previous entries.", "DevManager");
+            contributorFetchInProgress = false;
+            yield break;
+        }
+
+        RemoteContributors.Clear();
+        foreach (var kvp in parsed) RemoteContributors[kvp.Key] = kvp.Value;
+
+        try
+        {
+            File.WriteAllText(ContributorCachePath, content);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn($"Failed to write remote contributor cache: {ex.Message}", "DevManager");
+        }
+
+        ApplyDevUsers();
+        Logger.Info($"Loaded {RemoteContributors.Count} remote contributor(s).", "DevManager");
+        contributorFetchInProgress = false;
+    }
+
     private static void ApplyDevUsers()
     {
         TrustedDevCodes.Clear();
@@ -183,6 +251,14 @@ public static class DevManager
         {
             TrustedDevCodes.Add(kvp.Key);
             merged[kvp.Key] = kvp.Value;
+        }
+
+        // Contributors only receive the Contributor display/chat identity, not developer commands.
+        // Developer entries take priority if the same friend code appears in both lists.
+        foreach (var kvp in RemoteContributors)
+        {
+            if (!merged.ContainsKey(kvp.Key))
+                merged[kvp.Key] = kvp.Value;
         }
 
         DevUserList.Clear();
@@ -227,6 +303,49 @@ public static class DevManager
                 colorCmd: Flag(3),
                 nameCmd: Flag(4),
                 upName: "TONEX Developer");
+        }
+
+        return true;
+    }
+
+    private static DevUser CreateContributor(string code, string title = "#Contributor", string color = "#ff0000") => new(
+        code: code,
+        color: color,
+        userType: "s_cr",
+        tag: title,
+        isUp: false,
+        isDev: false,
+        deBug: false,
+        colorCmd: false,
+        nameCmd: false,
+        upName: "TONEX Contributor");
+
+    private static bool TryParseContributors(string content, Dictionary<string, DevUser> target, bool strict)
+    {
+        target.Clear();
+        if (string.IsNullOrEmpty(content)) return true;
+        if (content[0] == '\uFEFF') content = content[1..];
+
+        foreach (var rawLine in content.Split('\n'))
+        {
+            var line = rawLine.Trim();
+            if (line.Length == 0 || line.StartsWith('#')) continue;
+
+            var parts = line.Split('|', StringSplitOptions.TrimEntries);
+            var code = parts[0];
+            if (!FriendCodePattern.IsMatch(code))
+            {
+                Logger.Warn($"Invalid friend code in contributor list: {code}", "DevManager");
+                if (strict) return false;
+                continue;
+            }
+
+            var title = parts.Length > 1 ? parts[1].Trim() : "";
+            var color = parts.Length > 2 ? parts[2].Trim().TrimStart('#') : "";
+            if (string.IsNullOrWhiteSpace(title)) title = "#Contributor";
+            if (!Utils.CheckColorHex(color)) color = "ff0000";
+
+            target[code] = CreateContributor(code, title, "#" + color);
         }
 
         return true;
