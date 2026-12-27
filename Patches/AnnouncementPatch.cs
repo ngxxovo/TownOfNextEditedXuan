@@ -41,7 +41,7 @@ public class ModNews
     public static List<ModNews> AllModNews = [];
     public static string ModNewsURL = "https://raw.githubusercontent.com/ngxxovo/TownOfNextEditedXuan/refs/heads/main/Resources/Announcements/modNews-";
     // Keep announcements local until the fork's own news feed is maintained.
-    private static readonly bool UseRemoteNews = false;
+    private static readonly bool UseRemoteNews = true;
     static bool downloaded = false;
     public ModNews(int Number, string Title, string SubTitle, string ShortTitle, string Text, string Date)
     {
