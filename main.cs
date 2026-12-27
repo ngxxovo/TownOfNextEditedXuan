@@ -24,7 +24,8 @@ using UnityEngine;
 [assembly: AssemblyVersion(TONE.Main.PluginVersion)]
 namespace TONE;
 
-[BepInPlugin(PluginGuid, "TONE", PluginVersion)]
+[BepInPlugin(PluginGuid, "TONEX", PluginVersion)]
+[BepInIncompatibility("com.qin-qwq.townofnextedited")]
 [BepInIncompatibility("jp.ykundesu.supernewroles")]
 [BepInIncompatibility("com.ten.betteramongus")]
 [BepInIncompatibility("com.ten.thebetterroles")]
@@ -41,9 +42,9 @@ public class Main : BasePlugin
     // == Program Config ==
     public const string OriginalForkId = "OriginalTOH";
 
-    public static readonly string ModName = "TONE";
-    public static readonly string ForkId = "TONE";
-    public static readonly string ModColor = "#ffc0cb";
+    public static readonly string ModName = "TONEX";
+    public static readonly string ForkId = "TONEX";
+    public static readonly string ModColor = "#7fd3ff";
     public static readonly bool AllowPublicRoom = true;
 
     public static HashAuth DebugKeyAuth { get; private set; }
@@ -53,9 +54,9 @@ public class Main : BasePlugin
 
     public static ConfigEntry<string> DebugKeyInput { get; private set; }
 
-    public const string PluginGuid = "com.qin-qwq.townofnextedited";
-    public const string PluginVersion = "26.12.11";
-    public const string PluginDisplayVersion = "2.6.0";
+    public const string PluginGuid = "com.ngxxovo.tonex";
+    public const string PluginVersion = "1.0.0";
+    public const string PluginDisplayVersion = "1.0.0";
     public const int ExtraPluginVersion = 0; // Add Beta version number × 100
     public static readonly List<(int year, int month, int day, int revision)> SupportedVersionAU =
         [
@@ -83,16 +84,16 @@ public class Main : BasePlugin
     public static readonly bool ShowUpdateButton = true;
 
     public static readonly bool ShowGitHubButton = true;
-    public static readonly string GitHubInviteUrl = "https://github.com/qin-qwq/TownofNext-Edited";
+    public static readonly string GitHubInviteUrl = "https://github.com/ngxxovo/TownOfNextEditedXuan";
 
-    public static readonly bool ShowDiscordButton = true;
-    public static readonly string DiscordInviteUrl = "https://discord.gg/jg4a2Xqrbb";
+    public static readonly bool ShowDiscordButton = false;
+    public static readonly string DiscordInviteUrl = "";
 
-    public static readonly bool ShowWebsiteButton = true;
-    public static readonly string WebsiteInviteUrl = "https://tone2.top/";
+    public static readonly bool ShowWebsiteButton = false;
+    public static readonly string WebsiteInviteUrl = "";
 
-    public static readonly bool ShowDonationButton = false;
-    public static readonly string DonationInviteUrl = "https://afdian.com/a/dolly1016";
+    public static readonly bool ShowDonationButton = true;
+    public static readonly string DonationInviteUrl = "https://afdian.com/a/aumod";
 
     public Harmony Harmony { get; } = new Harmony(PluginGuid);
     public static Version version = Version.Parse(PluginVersion);
@@ -179,12 +180,14 @@ public class Main : BasePlugin
         [CustomGameMode.CopsAndRobbers] = new Color32(135, 206, 250, byte.MaxValue),
         [CustomGameMode.KingOfTheHill] = new Color32(222, 252, 177, byte.MaxValue),
         [CustomGameMode.CaptureTheFlag] = new Color32(255, 3, 169, byte.MaxValue),
+        [CustomGameMode.HotPotato] = new Color32(255, 107, 53, byte.MaxValue),
+        [CustomGameMode.Kaiyuan] = new Color32(212, 175, 55, byte.MaxValue),
         [CustomGameMode.HidenSeekTONE] = new Color32(255, 25, 25, byte.MaxValue),
     };
 
     public static string Star_Path = Environment.GetEnvironmentVariable("STAR_DATA_PATH");
     public static readonly string Path = !OperatingSystem.IsWindows() ? Star_Path : ".";
-    public const string LANGUAGE_FOLDER_NAME = "TONE-DATA/Language";
+    public const string LANGUAGE_FOLDER_NAME = "TONEX-DATA/Language";
 
     public static readonly MapNames[] MapNamesValues = Enum.GetValues<MapNames>();
 
@@ -238,7 +241,6 @@ public class Main : BasePlugin
     public static float DefaultImpostorVision;
     public static bool IsTOHEInitialRelease = DateTime.Now.Month == 1 && DateTime.Now.Day is 17;
     public static bool IsPlan17InitialRelease = DateTime.Now.Month == 5 && DateTime.Now.Day is 24;
-    public static bool IsTONEInitialRelease = DateTime.Now.Month == 6 && DateTime.Now.Day is 17;
     public static bool IsAprilFools
     {
         get
@@ -632,7 +634,7 @@ public class Main : BasePlugin
         Instance = this;
 
         //Client Options
-        HideName = Config.Bind("Client Options", "Hide Game Code Name", "TONE");
+        HideName = Config.Bind("Client Options", "Hide Game Code Name", "TONEX");
         HideColor = Config.Bind("Client Options", "Hide Game Code Color", $"{ModColor}");
         DebugKeyInput = Config.Bind("Authentication", "Debug Key", "");
 
@@ -667,7 +669,7 @@ public class Main : BasePlugin
             // Disable Horse Mode since it cause client crash
         }
 
-        Logger = BepInEx.Logging.Logger.CreateLogSource("TONE");
+        Logger = BepInEx.Logging.Logger.CreateLogSource("TONEX");
         coroutines = AddComponent<Coroutines>();
         dispatcher = AddComponent<Dispatcher>();
         TONE.Logger.Enable();
@@ -736,6 +738,7 @@ public class Main : BasePlugin
         BanManager.Init();
         TemplateManager.Init();
         TagManager.Init();
+        DevManager.Init();
         //SpamManager.Init();
         //Cloud.Init();
 
@@ -786,7 +789,7 @@ public class Main : BasePlugin
 
         // InitializeFileHash();
         FileHash = "Support_2026_08_18";
-        TONE.Logger.Msg("========= TONE loaded! =========", "Plugin Load");
+        TONE.Logger.Msg($"========= {ModName} loaded! =========", "Plugin Load");
     }
 }
 [Obfuscation(Exclude = true)]
@@ -1135,6 +1138,14 @@ public enum CustomRoles
     RFlagCapturer,
     BFlagCapturer,
     FlagThief,
+
+    // Hot Potato
+    HotPotatoRole,
+    ColdPotato,
+
+    // Kaiyuan
+    Emperor,
+    Attendant,
 
     // Sub-role after 500
     NotAssigned = 500,
