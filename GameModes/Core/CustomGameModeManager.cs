@@ -14,6 +14,8 @@ public enum CustomGameMode
     CopsAndRobbers = 0x06,
     KingOfTheHill = 0x07,
     CaptureTheFlag = 0x08,
+    HotPotato = 0x09,
+    Kaiyuan = 0x0A,
 
     HidenSeekTONE = 0x99, // HidenSeekTONE must be after other game modes
     All = int.MaxValue
@@ -37,6 +39,8 @@ public static class CustomGameModeManager
         "CopsAndRobbers",
         "KingOfTheHill",
         "CaptureTheFlag",
+        "HotPotato",
+        "Kaiyuan",
 
         "Hide&SeekTONE", // HidenSeekTONE must be after other game modes
     ];
@@ -52,7 +56,9 @@ public static class CustomGameModeManager
             5 => CustomGameMode.CopsAndRobbers,
             6 => CustomGameMode.KingOfTheHill,
             7 => CustomGameMode.CaptureTheFlag,
-            8 => CustomGameMode.HidenSeekTONE, // HidenSeekTONE must be after other game modes
+            8 => CustomGameMode.HotPotato,
+            9 => CustomGameMode.Kaiyuan,
+            10 => CustomGameMode.HidenSeekTONE, // HidenSeekTONE must be after other game modes
             _ => CustomGameMode.Standard
         };
 }
