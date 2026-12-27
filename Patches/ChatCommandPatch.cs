@@ -106,12 +106,12 @@ internal class Command(string key, string arguments, Command.UsageLevels usageLe
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
 internal class ChatCommands
 {
-    private static readonly string modLogFiles = @$"{Main.Path}/TONE-DATA/ModLogs.txt";
-    private static readonly string modTagsFiles = @$"{Main.Path}/TONE-DATA/Tags/MOD_TAGS";
-    private static readonly string sponsorTagsFiles = @$"{Main.Path}/TONE-DATA/Tags/SPONSOR_TAGS";
-    private static readonly string vipTagsFiles = @$"{Main.Path}/TONE-DATA/Tags/VIP_TAGS";
-    private static readonly string modFiles = @$"{Main.Path}/TONE-DATA/Moderators.txt";
-    private static readonly string vipFiles = @$"{Main.Path}/TONE-DATA/VIP-List.txt";
+    private static readonly string modLogFiles = @$"{Main.Path}/TONEX-DATA/ModLogs.txt";
+    private static readonly string modTagsFiles = @$"{Main.Path}/TONEX-DATA/Tags/MOD_TAGS";
+    private static readonly string sponsorTagsFiles = @$"{Main.Path}/TONEX-DATA/Tags/SPONSOR_TAGS";
+    private static readonly string vipTagsFiles = @$"{Main.Path}/TONEX-DATA/Tags/VIP_TAGS";
+    private static readonly string modFiles = @$"{Main.Path}/TONEX-DATA/Moderators.txt";
+    private static readonly string vipFiles = @$"{Main.Path}/TONEX-DATA/VIP-List.txt";
 
     private static readonly Dictionary<char, int> Pollvotes = [];
     private static readonly Dictionary<char, string> PollQuestions = [];
@@ -209,7 +209,7 @@ internal class ChatCommands
             new("AfkExempt", "{id}", Command.UsageLevels.Everyone, Command.UsageTimes.InGame, AFKExemptCommand, true, false, [GetString("CommandArgs.AfkExempt.Id")]),
             new("Spectate", "{id}", Command.UsageLevels.Host, Command.UsageTimes.InLobby, SpectateCommand, true, false, [GetString("CommandArgs.Spectate.Id")]),
             new("EnableAllRoles", "", Command.UsageLevels.Host, Command.UsageTimes.InLobby, EnableAllRolesCommand, true, false),
-            new("Preset", "{mode} {preset_id}", Command.UsageLevels.Host, Command.UsageTimes.InLobby, PresetCommand, true, false, [GetString("CommandArgs.Preset.Mode"), GetString("CommandArgs.Preset.PresetId")]),
+            // The TONE preset-sharing server is not part of TONEX, so /preset is intentionally not registered.
             new("SetRole", "{id} [role]", Command.UsageLevels.Up, Command.UsageTimes.InLobby, SetRoleCommand, true, false, [GetString("CommandArgs.SetRole.Id"), GetString("CommandArgs.SetRole.Role")]),
             new("MapPoll", "", Command.UsageLevels.Host, Command.UsageTimes.InLobby, MapPollCommand, true, false),
             new("Achievements", "[role]", Command.UsageLevels.Host, Command.UsageTimes.Always, AchievementsCommand, true, false, [GetString("CommandArgs.Achievements.Role")]),
@@ -246,7 +246,12 @@ internal class ChatCommands
         if (text.StartsWith("/cmd"))
         {
             if (AmongUsClient.Instance.AmHost) canceled = true;
-            text = "/" + text[4..].TrimStart();
+
+            // /cmd ky is a host-processed private channel command. Keep the
+            // /cmd prefix so vanilla/modded non-host senders reach the host,
+            // which strips it and runs the role command.
+            if (!text.StartsWith("/cmd ky", StringComparison.OrdinalIgnoreCase))
+                text = "/" + text[4..].TrimStart();
         }
         string[] args = text.Trim().Split(' ');
         var cancelVal = "";
@@ -2740,7 +2745,7 @@ internal class ChatCommands
         };
         var json = JsonSerializer.Serialize(body);
         var bodyRaw = Encoding.UTF8.GetBytes(json);
-        var request = new UnityWebRequest("https://tone2.top/preset/upload", "POST")
+        var request = new UnityWebRequest("https://example.invalid/preset/upload", "POST")
         {
             uploadHandler = new UploadHandlerRaw(bodyRaw),
             downloadHandler = new DownloadHandlerBuffer()
@@ -2777,7 +2782,7 @@ internal class ChatCommands
 
     private static IEnumerator DownloadPreset(PlayerControl player, string preset_id)
     {
-        var request = UnityWebRequest.Get($"https://tone2.top/preset/{preset_id}");
+        var request = UnityWebRequest.Get($"https://example.invalid/preset/{preset_id}");
         request.timeout = 5;
         yield return request.SendWebRequest();
         if (request.result != UnityWebRequest.Result.Success)

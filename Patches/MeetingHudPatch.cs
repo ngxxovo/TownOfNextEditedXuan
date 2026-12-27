@@ -67,6 +67,31 @@ class CheckForEndVotingPatch
             shouldSkip = true;
         }
 
+        if (GameModeBase.GetGameMode() == CustomGameMode.Kaiyuan)
+        {
+            var emperor = Main.EnumerateAlivePlayerControls().FirstOrDefault(pc => pc.Is(CustomRoles.Emperor));
+            if (emperor != null)
+            {
+                var emperorPva = __instance.playerStates.FirstOrDefault(pva => pva != null && pva.PlayerId == emperor.PlayerId);
+                if (emperorPva != null)
+                {
+                    if (emperorPva.DidVote)
+                    {
+                        TryHandleEmperorVote(__instance, emperor, emperorPva);
+                        return true;
+                    }
+
+                    if (shouldSkip)
+                    {
+                        ForceEmperorSkip(__instance, emperor);
+                        return true;
+                    }
+
+                    return false;
+                }
+            }
+        }
+
         //  HasNotVoted = 255;
         //  MissedVote = 254;
         //  SkippedVote = 253;
@@ -804,6 +829,66 @@ class CheckForEndVotingPatch
 
         Logger.Info($"{player.GetNameWithRole()} revenge:{target.GetNameWithRole()}", "RevengeOnExile");
     }
+    private static void TryHandleEmperorVote(MeetingHud instance, PlayerControl emperor, PlayerVoteArea pva)
+    {
+        if (pva.VotedForId < 253)
+        {
+            var target = GetPlayerById(pva.VotedForId);
+            if (target != null && target.IsAlive() && target.PlayerId != emperor.PlayerId)
+            {
+                List<MeetingHud.VoterState> statesList =
+                [
+                    new()
+                    {
+                        VoterId = emperor.PlayerId,
+                        VotedForId = target.PlayerId
+                    }
+                ];
+                var states = statesList.ToArray();
+                var exiled = target.Data;
+
+                ExileControllerWrapUpPatch.AntiBlackout_LastExiled = exiled;
+                Main.LastVotedPlayerInfo = exiled;
+                AntiBlackout.ExilePlayerId = exiled.PlayerId;
+
+                if (AntiBlackout.BlackOutIsActive)
+                {
+                    var isBlackOut = AntiBlackout.BlackOutIsActive;
+                    if (exiled != null) ConfirmEjections(exiled, isBlackOut);
+                    if (isBlackOut) instance.AntiBlackRpcVotingComplete(states, exiled, false, false, 0);
+                    else instance.RpcVotingComplete(states, exiled, false, false, 0);
+                }
+                else
+                {
+                    if (exiled != null) ConfirmEjections(exiled);
+                    instance.RpcVotingComplete(states, exiled, false, false, 0);
+                }
+
+                Logger.Info($"Emperor [{emperor.PlayerId}]{emperor.GetRealName()} exiled [{target.PlayerId}]{target.GetRealName()}", "Kaiyuan");
+                CheckForDeathOnExile(PlayerState.DeathReason.Vote, target.PlayerId);
+                target.SetRealKiller(emperor);
+                KaiyuanMode.OnEmperorExile(target);
+                return;
+            }
+        }
+
+        ForceEmperorSkip(instance, emperor);
+    }
+
+    private static void ForceEmperorSkip(MeetingHud instance, PlayerControl emperor)
+    {
+        List<MeetingHud.VoterState> statesList =
+        [
+            new()
+            {
+                VoterId = emperor.PlayerId,
+                VotedForId = 253
+            }
+        ];
+        instance.RpcVotingComplete(statesList.ToArray(), null, true, false, 0);
+        Logger.Info($"Emperor [{emperor.PlayerId}]{emperor.GetRealName()} abstained; meeting ends", "Kaiyuan");
+    }
+
     private static PlayerControl PickRevengeTarget(PlayerControl exiledplayer)
     {
         List<PlayerControl> TargetList = [];
@@ -1751,6 +1836,43 @@ class MeetingHudUpdatePatch
             ClearShootButton(__instance);
             ClearGuessButton(__instance);
         }
+    }
+}
+
+[HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Update))]
+class KaiyuanEmperorVotePatch
+{
+    private static bool Triggered;
+
+    public static void Postfix(MeetingHud __instance)
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+        if (GameModeBase.GetGameMode() != CustomGameMode.Kaiyuan) { Triggered = false; return; }
+        if (__instance == null) return;
+
+        if (__instance.state is not (MeetingHud.MeetingStates.Voted or MeetingHud.MeetingStates.NotVoted))
+        {
+            Triggered = false;
+            return;
+        }
+
+        var emperor = Main.EnumerateAlivePlayerControls().FirstOrDefault(pc => pc.Is(CustomRoles.Emperor));
+        if (emperor == null)
+        {
+            Triggered = false;
+            return;
+        }
+
+        var pva = __instance.playerStates.FirstOrDefault(p => p != null && p.PlayerId == emperor.PlayerId);
+        if (pva == null || !pva.DidVote)
+        {
+            Triggered = false;
+            return;
+        }
+
+        if (Triggered) return;
+        Triggered = true;
+        __instance.CheckForEndVoting();
     }
 }
 

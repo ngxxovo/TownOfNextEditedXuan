@@ -38,6 +38,8 @@ public class GameSettingMenuPatch
             CustomGameMode.CopsAndRobbers => TabGroupValues.Skip(4).ToArray(),
             CustomGameMode.KingOfTheHill => TabGroupValues.Skip(2).ToArray(),
             CustomGameMode.CaptureTheFlag => TabGroupValues.Skip(2).ToArray(),
+            CustomGameMode.HotPotato => TabGroupValues.Skip(2).ToArray(),
+            CustomGameMode.Kaiyuan => TabGroupValues.Skip(2).ToArray(),
             _ => []
         };
 

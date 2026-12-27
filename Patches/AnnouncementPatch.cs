@@ -39,7 +39,9 @@ public class ModNews
         return result;
     }
     public static List<ModNews> AllModNews = [];
-    public static string ModNewsURL = "https://raw.githubusercontent.com/qin-qwq/TownofNext-Edited/refs/heads/main/Resources/Announcements/modNews-";
+    public static string ModNewsURL = "https://raw.githubusercontent.com/ngxxovo/TownOfNextEditedXuan/refs/heads/main/Resources/Announcements/modNews-";
+    // Keep announcements local until the fork's own news feed is maintained.
+    private static readonly bool UseRemoteNews = false;
     static bool downloaded = false;
     public ModNews(int Number, string Title, string SubTitle, string ShortTitle, string Text, string Date)
     {
@@ -54,13 +56,21 @@ public class ModNews
 
     public static IEnumerator FetchBlacklist()
     {
-        Logger.Info("Fetching Mod News from GitHub", "ModNews");
         if (downloaded)
         {
             yield break;
         }
         downloaded = true;
-        ModNewsURL += TranslationController.Instance.currentLanguage.languageID switch
+
+        // TONEX uses its own bundled announcements and does not contact TONE's news feed.
+        if (!UseRemoteNews)
+        {
+            LoadModNewsFromResources();
+            yield break;
+        }
+
+        Logger.Info("Fetching Mod News from GitHub", "ModNews");
+        string url = ModNewsURL + (TranslationController.Instance.currentLanguage.languageID switch
         {
             SupportedLangs.German => "de_DE.json",
             SupportedLangs.Latam => "es_419.json",
@@ -76,8 +86,8 @@ public class ModNews
             SupportedLangs.SChinese => "zh_CN.json",
             SupportedLangs.TChinese => "zh_TW.json",
             _ => "en_US.json", //English and any other unsupported language
-        };
-        var request = UnityWebRequest.Get(ModNewsURL);
+        });
+        var request = UnityWebRequest.Get(url);
         request.timeout = 10;
         yield return request.SendWebRequest();
         if (request.isNetworkError || request.isHttpError)
@@ -135,7 +145,13 @@ public class ModNews
         };
 
         var assembly = System.Reflection.Assembly.GetExecutingAssembly();
-        using Stream resourceStream = assembly.GetManifestResourceStream("TONE.Resources.Announcements.modNews-" + filename);
+        using Stream resourceStream = assembly.GetManifestResourceStream("TONE.Resources.Announcements.modNews-" + filename)
+            ?? assembly.GetManifestResourceStream("TONE.Resources.Announcements.modNews-en_US.json");
+        if (resourceStream == null)
+        {
+            Logger.Error($"Embedded announcements not found for {filename}", "ModNews");
+            return;
+        }
         using StreamReader reader = new(resourceStream);
         using var jsonDocument = JsonDocument.Parse(reader.ReadToEnd());
         var newsArray = jsonDocument.RootElement.GetProperty("News");
