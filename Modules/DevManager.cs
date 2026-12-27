@@ -1,4 +1,8 @@
+using System;
+using System.Collections;
 using System.IO;
+using System.Text.RegularExpressions;
+using UnityEngine.Networking;
 
 namespace TONE;
 
@@ -18,7 +22,7 @@ public class DevUser(string code = "", string color = "null", string userType = 
     public bool HasTag() => Tag != "null";
     public string GetTag()
     {
-        string tagColorFilePath = @$"{Main.Path}/TONE-DATA/Tags/SPONSOR_TAGS/{Code}.txt";
+        string tagColorFilePath = @$"{Main.Path}/TONEX-DATA/Tags/SPONSOR_TAGS/{Code}.txt";
 
         if (Color == "null" || Color == string.Empty) return $"{Tag}";
         var startColor = Color.TrimStart('#');
@@ -38,6 +42,196 @@ public static class DevManager
 {
     private readonly static DevUser DefaultDevUser = new();
     public readonly static List<DevUser> DevUserList = [];
+
+    private readonly static string RemoteCachePath = @$"{Main.Path}/TONEX-DATA/DevUsers.remote.txt";
+    private const string RemoteDevUsersUrl = "https://raw.githubusercontent.com/ngxxovo/TownOfNextEditedXuan/main/TONEX-Record/DevUsers.txt";
+    private const int RemoteTimeoutSeconds = 10;
+
+    private readonly static Dictionary<string, DevUser> RemoteDevUsers = [];
+    private readonly static HashSet<string> TrustedDevCodes = [];
+    private static bool remoteFetchInProgress;
+
+    private static readonly Regex FriendCodePattern = new(@"^[^#\s]+#[0-9]{4}$", RegexOptions.Compiled);
+
+    private static readonly Dictionary<string, DevUser> BuiltInDevUsers = new()
+    {
+        ["funnyfuse#5013"] = new DevUser(
+            code: "funnyfuse#5013",
+            color: "#7fd3ff",
+            userType: "s_cr",
+            tag: "#Dev",
+            isUp: true,
+            isDev: true,
+            deBug: true,
+            colorCmd: true,
+            nameCmd: true,
+            upName: "TONEX Developer"),
+        ["stridevery#0863"] = new DevUser(
+            code: "stridevery#0863",
+            color: "#7fd3ff",
+            userType: "s_cr",
+            tag: "#Dev",
+            isUp: true,
+            isDev: true,
+            deBug: true,
+            colorCmd: true,
+            nameCmd: true,
+            upName: "TONEX Developer"),
+        ["comicaloak#0886"] = new DevUser(
+            code: "comicaloak#0886",
+            color: "#7fd3ff",
+            userType: "s_cr",
+            tag: "#Dev",
+            isUp: true,
+            isDev: true,
+            deBug: true,
+            colorCmd: true,
+            nameCmd: true,
+            upName: "TONEX Developer")
+    };
+
+    public static bool IsTrustedDev(string code) => !string.IsNullOrEmpty(code) && TrustedDevCodes.Contains(code);
+
+    public static void Init()
+    {
+        try
+        {
+            Directory.CreateDirectory(@$"{Main.Path}/TONEX-DATA");
+
+            if (File.Exists(RemoteCachePath))
+            {
+                var cached = new Dictionary<string, DevUser>();
+                if (TryParseDevUsers(File.ReadAllText(RemoteCachePath), cached, strict: true))
+                {
+                    RemoteDevUsers.Clear();
+                    foreach (var kvp in cached) RemoteDevUsers[kvp.Key] = kvp.Value;
+                }
+                else
+                {
+                    Logger.Warn("Ignoring invalid remote developer cache.", "DevManager");
+                }
+            }
+
+            ApplyDevUsers();
+            Logger.Info($"Loaded {BuiltInDevUsers.Count} built-in developer(s), {RemoteDevUsers.Count} cached remote developer(s).", "DevManager");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error($"Failed to load developer lists: {ex}", "DevManager");
+        }
+    }
+
+    public static IEnumerator FetchRemoteList()
+    {
+        if (remoteFetchInProgress) yield break;
+        remoteFetchInProgress = true;
+
+        Logger.Info("Fetching remote developer list...", "DevManager");
+        var request = UnityWebRequest.Get(RemoteDevUsersUrl);
+        request.timeout = RemoteTimeoutSeconds;
+        yield return request.SendWebRequest();
+
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            Logger.Warn($"Failed to fetch remote developer list: {request.error}", "DevManager");
+            request.Dispose();
+            remoteFetchInProgress = false;
+            yield break;
+        }
+
+        var content = request.downloadHandler?.text ?? "";
+        request.Dispose();
+
+        var parsed = new Dictionary<string, DevUser>();
+        if (!TryParseDevUsers(content, parsed, strict: true))
+        {
+            Logger.Warn("Remote developer list is invalid; keeping previous entries.", "DevManager");
+            remoteFetchInProgress = false;
+            yield break;
+        }
+
+        RemoteDevUsers.Clear();
+        foreach (var kvp in parsed) RemoteDevUsers[kvp.Key] = kvp.Value;
+
+        try
+        {
+            File.WriteAllText(RemoteCachePath, content);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn($"Failed to write remote developer cache: {ex.Message}", "DevManager");
+        }
+
+        ApplyDevUsers();
+        Logger.Info($"Loaded {RemoteDevUsers.Count} remote developer(s).", "DevManager");
+        remoteFetchInProgress = false;
+    }
+
+    private static void ApplyDevUsers()
+    {
+        TrustedDevCodes.Clear();
+        var merged = new Dictionary<string, DevUser>();
+
+        // Built-in developers are always trusted, even without a remote list entry.
+        foreach (var kvp in BuiltInDevUsers)
+        {
+            merged[kvp.Key] = kvp.Value;
+            TrustedDevCodes.Add(kvp.Key);
+        }
+
+        foreach (var kvp in RemoteDevUsers)
+        {
+            TrustedDevCodes.Add(kvp.Key);
+            merged[kvp.Key] = kvp.Value;
+        }
+
+        DevUserList.Clear();
+        DevUserList.AddRange(merged.Values);
+    }
+
+    private static bool TryParseDevUsers(string content, Dictionary<string, DevUser> target, bool strict)
+    {
+        target.Clear();
+        if (string.IsNullOrEmpty(content)) return true;
+        if (content[0] == '\uFEFF') content = content[1..];
+
+        foreach (var rawLine in content.Split('\n'))
+        {
+            var line = rawLine.Trim();
+            if (line.Length == 0 || line.StartsWith('#')) continue;
+
+            var parts = line.Split('|', StringSplitOptions.TrimEntries);
+            var code = parts[0];
+            if (!FriendCodePattern.IsMatch(code))
+            {
+                Logger.Warn($"Invalid friend code in developer list: {code}", "DevManager");
+                if (strict) return false;
+                continue;
+            }
+
+            bool Flag(int index)
+            {
+                if (parts.Length <= index) return true;
+                var value = parts[index].Trim();
+                return !(value == "0" || value.Equals("false", StringComparison.OrdinalIgnoreCase));
+            }
+
+            target[code] = new DevUser(
+                code: code,
+                color: "#7fd3ff",
+                userType: "s_cr",
+                tag: "#Dev",
+                isUp: Flag(2),
+                isDev: true,
+                deBug: Flag(1),
+                colorCmd: Flag(3),
+                nameCmd: Flag(4),
+                upName: "TONEX Developer");
+        }
+
+        return true;
+    }
+
     public static bool IsDevUser(this string code) => DevUserList.Any(x => x.Code == code);
     public static DevUser GetDevUser(this string code) => code.IsDevUser() ? DevUserList.Find(x => x.Code == code) : DefaultDevUser;
     public static string GetUserType(this DevUser user)

@@ -420,6 +420,9 @@ public static class CustomRolesHelper
         //Mini shouldn't be recruited
         if (target.GetCustomRole() is CustomRoles.Mini && Mini.Age < 18) return false;
 
+        //The Emperor cannot be recruited
+        if (target.Is(CustomRoles.Emperor)) return false;
+
         //loyal can't be recruited
         if (target.Is(CustomRoles.Loyal)) return false;
 
@@ -1532,6 +1535,8 @@ public static class CustomRolesHelper
            CustomRoles.Juggernaut => CountTypes.Juggernaut,
            CustomRoles.Infectious or CustomRoles.Infected => CountTypes.Infectious,
            CustomRoles.Crewpostor => CountTypes.Impostor,
+           CustomRoles.Emperor => CountTypes.Crew,
+           CustomRoles.Attendant => CountTypes.Crew,
            CustomRoles.Pyromaniac => CountTypes.Pyromaniac,
            CustomRoles.Virus => CountTypes.Virus,
            CustomRoles.Pickpocket => CountTypes.Pickpocket,
