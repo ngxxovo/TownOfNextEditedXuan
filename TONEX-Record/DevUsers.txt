@@ -8,3 +8,4 @@
 # 修改并推送到 main 后，房主重启游戏（或重新打开设置）才会重新获取
 
 stridevery#0863
+steamsleek#1335
