@@ -1,0 +1,10 @@
+# TONEX 远程开发者名单 / Remote developer whitelist
+# 每行一个 Among Us 好友代码，例如: ABCDEF#1234
+# 可选字段（用 | 分隔）：debug|up|color|name；1 开启，0 关闭；省略时默认全部开启
+# 例：ABCDEF#1234
+# 例：ABCDEF#1234|1|1|0|0
+# 以 # 开头的行是注释
+# 名单只从这个 GitHub 线上文件拉取，不再读取本地 TONEX-DATA/DevUsers.txt
+# 修改并推送到 main 后，房主重启游戏（或重新打开设置）才会重新获取
+
+stridevery#0863
