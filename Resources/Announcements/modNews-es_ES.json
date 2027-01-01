@@ -1,0 +1,38 @@
+{
+  "News": [
+    {
+      "Number": "130000",
+      "Title": "Town Of Next Edited Xuan v1.0.0",
+      "Subtitle": "<i>¡Deseamos prosperidad!</i>",
+      "Short": "v1.0.0",
+      "Body": [
+        "Basado en Among Us v19.1",
+        "Basado en Town Of Next Edited",
+        "## Añadido",
+        "- Modo: Patata caliente",
+        "- Modo: Prosperidad Kaiyuan",
+        "## Eliminado",
+        "- Funciones en línea relacionadas con TONE",
+        "## Cambiado",
+        "- Texto relacionado con TONE",
+        "- Enlaces relacionados con TONE en el menú principal"
+      ],
+      "Date": "2026-12-26T20:00:00+08:00"
+    },
+    {
+      "Number": "130001",
+      "Title": "Town Of Next Edited Xuan v1.1.0",
+      "Subtitle": "¡Feliz Año Nuevo!",
+      "Short": "v1.1.0",
+      "Body": [
+        "## Versión oficial correspondiente",
+        "- Basado en Among Us v19.1",
+        "## Añadido",
+        "- Rol: Bestia Nian",
+        "## Cambiado",
+        "- Todos los modos de juego desbloqueados"
+      ],
+      "Date": "2027-01-01T12:00:00+08:00"
+    }
+  ]
+}

@@ -18,6 +18,21 @@
         "- Links relacionados ao TONE na tela inicial"
       ],
       "Date": "2026-12-26T20:00:00+08:00"
+    },
+    {
+      "Number": "130001",
+      "Title": "Town Of Next Edited Xuan v1.1.0",
+      "Subtitle": "Feliz Ano Novo",
+      "Short": "v1.1.0",
+      "Body": [
+        "## Versão oficial correspondente",
+        "- Baseado em Among Us v19.1",
+        "## Adicionado",
+        "- Classe: Fera Nian",
+        "## Alterado",
+        "- Todos os modos de jogo liberados"
+      ],
+      "Date": "2027-01-01T12:00:00+08:00"
     }
   ]
 }

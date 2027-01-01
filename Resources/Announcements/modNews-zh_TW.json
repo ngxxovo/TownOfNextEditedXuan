@@ -1,0 +1,38 @@
+{
+  "News": [
+    {
+      "Number": "130000",
+      "Title": "Town Of Next Edited Xuan v1.0.0",
+      "Subtitle": "<i>恭喜發財</i>",
+      "Short": "v1.0.0",
+      "Body": [
+        "基於 Among Us v19.1",
+        "基於 Town Of Next Edited",
+        "## 新增",
+        "- 模式：燙手山芋",
+        "- 模式：開元盛世",
+        "## 刪除",
+        "- TONE相關的線上功能",
+        "## 修改",
+        "- 與TONE有關的文字",
+        "- 主頁與TONE相關的連結"
+      ],
+      "Date": "2026-12-26T20:00:00+08:00"
+    },
+    {
+      "Number": "130001",
+      "Title": "Town Of Next Edited Xuan v1.1.0",
+      "Subtitle": "新年快樂",
+      "Short": "v1.1.0",
+      "Body": [
+        "## 對應官方版本",
+        "- 基於 Among Us v19.1",
+        "## 新增",
+        "- 職業：年獸",
+        "## 更改",
+        "- 開放所有遊戲模式"
+      ],
+      "Date": "2027-01-01T12:00:00+08:00"
+    }
+  ]
+}

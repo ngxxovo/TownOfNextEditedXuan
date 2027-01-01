@@ -1,0 +1,38 @@
+{
+  "News": [
+    {
+      "Number": "130000",
+      "Title": "Town Of Next Edited Xuan v1.0.0",
+      "Subtitle": "<i>Nawa'y sumagana ka!</i>",
+      "Short": "v1.0.0",
+      "Body": [
+        "Batay sa Among Us v19.1",
+        "Batay sa Town Of Next Edited",
+        "## Idinagdag",
+        "- Mode: Hot Potato",
+        "- Mode: Kaiyuan Prosperity",
+        "## Tinanggal",
+        "- Mga online feature na may kaugnayan sa TONE",
+        "## Binago",
+        "- Tekstong may kaugnayan sa TONE",
+        "- Mga link na may kaugnayan sa TONE sa main menu"
+      ],
+      "Date": "2026-12-26T20:00:00+08:00"
+    },
+    {
+      "Number": "130001",
+      "Title": "Town Of Next Edited Xuan v1.1.0",
+      "Subtitle": "Manigong Bagong Taon",
+      "Short": "v1.1.0",
+      "Body": [
+        "## Katumbas na opisyal na bersyon",
+        "- Batay sa Among Us v19.1",
+        "## Idinagdag",
+        "- Tungkulin: Nian Beast",
+        "## Binago",
+        "- Naka-unlock ang lahat ng game mode"
+      ],
+      "Date": "2027-01-01T12:00:00+08:00"
+    }
+  ]
+}

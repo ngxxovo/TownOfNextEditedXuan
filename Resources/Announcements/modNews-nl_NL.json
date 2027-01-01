@@ -1,0 +1,38 @@
+{
+  "News": [
+    {
+      "Number": "130000",
+      "Title": "Town Of Next Edited Xuan v1.0.0",
+      "Subtitle": "<i>Wij wensen u voorspoed!</i>",
+      "Short": "v1.0.0",
+      "Body": [
+        "Gebaseerd op Among Us v19.1",
+        "Gebaseerd op Town Of Next Edited",
+        "## Toegevoegd",
+        "- Modus: Hete aardappel",
+        "- Modus: Kaiyuan-welvaart",
+        "## Verwijderd",
+        "- TONE-gerelateerde onlinefuncties",
+        "## Gewijzigd",
+        "- TONE-gerelateerde tekst",
+        "- TONE-gerelateerde links op het hoofdmenu"
+      ],
+      "Date": "2026-12-26T20:00:00+08:00"
+    },
+    {
+      "Number": "130001",
+      "Title": "Town Of Next Edited Xuan v1.1.0",
+      "Subtitle": "Gelukkig nieuwjaar",
+      "Short": "v1.1.0",
+      "Body": [
+        "## Overeenkomstige officiële versie",
+        "- Gebaseerd op Among Us v19.1",
+        "## Toegevoegd",
+        "- Rol: Nian-beest",
+        "## Gewijzigd",
+        "- Alle spelmodi ontgrendeld"
+      ],
+      "Date": "2027-01-01T12:00:00+08:00"
+    }
+  ]
+}
