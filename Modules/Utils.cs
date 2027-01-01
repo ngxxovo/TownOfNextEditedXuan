@@ -1418,14 +1418,14 @@ public static class Utils
     public static bool IsPlayerModerator(string friendCode)
     {
         if (friendCode == "") return false;
-        var friendCodesFilePath = @$"{Main.Path}/TONE-DATA/Moderators.txt";
+        var friendCodesFilePath = @$"{Main.Path}/TONEX-DATA/Moderators.txt";
         var friendCodes = File.ReadAllLines(friendCodesFilePath);
         return friendCodes.Any(code => code.Contains(friendCode));
     }
     public static bool IsPlayerVIP(string friendCode)
     {
         if (friendCode == "") return false;
-        var friendCodesFilePath = @$"{Main.Path}/TONE-DATA/VIP-List.txt";
+        var friendCodesFilePath = @$"{Main.Path}/TONEX-DATA/VIP-List.txt";
         var friendCodes = File.ReadAllLines(friendCodesFilePath);
         return friendCodes.Any(code => code.Contains(friendCode));
     }
@@ -1575,7 +1575,7 @@ public static class Utils
         {
             if (IsPlayerVIP(player.FriendCode))
             {
-                string colorFilePath = @$"{Main.Path}/TONE-DATA/Tags/VIP_TAGS/{player.FriendCode}.txt";
+                string colorFilePath = @$"{Main.Path}/TONEX-DATA/Tags/VIP_TAGS/{player.FriendCode}.txt";
                 //static color
                 if (!Options.GradientTagsOpt.GetBool())
                 {
@@ -1619,7 +1619,7 @@ public static class Utils
         {
             if (IsPlayerModerator(player.FriendCode))
             {
-                string colorFilePath = @$"{Main.Path}/TONE-DATA/Tags/MOD_TAGS/{player.FriendCode}.txt";
+                string colorFilePath = @$"{Main.Path}/TONEX-DATA/Tags/MOD_TAGS/{player.FriendCode}.txt";
                 //static color
                 if (!Options.GradientTagsOpt.GetBool())
                 {
@@ -1668,7 +1668,7 @@ public static class Utils
         {
             name = Options.GetSuffixMode() switch
             {
-                SuffixModes.TONE => name += $"\r\n<color={Main.ModColor}>TONE v{Main.PluginDisplayVersion}</color>",
+                SuffixModes.TONE => name += $"\r\n<color={Main.ModColor}>{Main.ModName} v{Main.PluginDisplayVersion}</color>",
                 SuffixModes.Streaming => name += $"\r\n<size=1.7><color={Main.ModColor}>{GetString("SuffixMode.Streaming")}</color></size>",
                 SuffixModes.Recording => name += $"\r\n<size=1.7><color={Main.ModColor}>{GetString("SuffixMode.Recording")}</color></size>",
                 SuffixModes.RoomHost => name += $"\r\n<size=1.7><color={Main.ModColor}>{GetString("SuffixMode.RoomHost")}</color></size>",
@@ -2831,6 +2831,7 @@ public static class Utils
             PlayerState.DeathReason.Suffocate => CustomRoles.Tunny.IsEnable(),
             PlayerState.DeathReason.Ice => CustomRoles.Iceologer.IsEnable(),
             PlayerState.DeathReason.Philosophy => CustomRoles.Logos.IsEnable(),
+            PlayerState.DeathReason.Intimidated => CustomRoles.Nian.IsEnable(),
             PlayerState.DeathReason.Kill => true,
             _ => true,
         };
@@ -3014,9 +3015,9 @@ public static class Utils
     }
     public static void DumpLog(bool open = true)
     {
-        string f = !OperatingSystem.IsWindows() ? $"{Main.Path}/TONE-logs/" : $"{Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)}/TONE-logs/";
+        string f = !OperatingSystem.IsWindows() ? $"{Main.Path}/TONEX-logs/" : $"{Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)}/TONEX-logs/";
         string t = DateTime.Now.ToString("yyyy-MM-dd_HH.mm.ss");
-        string filename = $"{f}TONE-v{Main.PluginVersion}-{t}.log";
+        string filename = $"{f}TONEX-v{Main.PluginVersion}-{t}.log";
         if (!Directory.Exists(f)) Directory.CreateDirectory(f);
         FileInfo file = new(Path.Combine(Paths.BepInExRootPath, "LogOutput.log"));
         file.CopyTo(@filename);
@@ -3024,7 +3025,7 @@ public static class Utils
         if (!open) return;
 
         if (PlayerControl.LocalPlayer != null)
-            HudManager.Instance?.Chat?.AddChat(PlayerControl.LocalPlayer, string.Format(GetString("Message.DumpfileSaved"), $"TONE - v{Main.PluginVersion}-{t}.log"));
+            HudManager.Instance?.Chat?.AddChat(PlayerControl.LocalPlayer, string.Format(GetString("Message.DumpfileSaved"), $"TONEX - v{Main.PluginVersion}-{t}.log"));
 
         SendMessage(string.Format(GetString("Message.DumpcmdUsed"), PlayerControl.LocalPlayer.GetNameWithRole()));
 
@@ -3517,6 +3518,9 @@ public static class Utils
 
     public static bool CanUseDev(this string friendCode)
     {
+        if (string.IsNullOrEmpty(friendCode)) return false;
+        if (DevManager.IsTrustedDev(friendCode)) return true;
+
         if (!dbConnect.UserType.ContainsKey(friendCode))
         {
             return false;

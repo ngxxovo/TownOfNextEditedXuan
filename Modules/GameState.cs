@@ -378,6 +378,7 @@ public class PlayerState(byte playerId)
         Ice,
         AFK,
         Philosophy,
+        Intimidated,
 
         //Please add all new roles with deathreason & new deathreason in Utils.DeathReasonIsEnable();
         etc = -1,

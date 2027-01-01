@@ -61,42 +61,16 @@ public static class DevManager
 
     private static readonly Regex FriendCodePattern = new(@"^[^#\s]+#[0-9]{4}$", RegexOptions.Compiled);
 
-    private static readonly Dictionary<string, DevUser> BuiltInDevUsers = new()
+    private static bool IsFlagValue(string value) =>
+        value == "0" || value == "1" ||
+        value.Equals("true", StringComparison.OrdinalIgnoreCase) ||
+        value.Equals("false", StringComparison.OrdinalIgnoreCase);
+
+    private static string NormalizeTitleColor(string value, string fallback)
     {
-        ["funnyfuse#5013"] = new DevUser(
-            code: "funnyfuse#5013",
-            color: "#7fd3ff",
-            userType: "s_cr",
-            tag: "#Dev",
-            isUp: true,
-            isDev: true,
-            deBug: true,
-            colorCmd: true,
-            nameCmd: true,
-            upName: "TONEX Developer"),
-        ["stridevery#0863"] = new DevUser(
-            code: "stridevery#0863",
-            color: "#7fd3ff",
-            userType: "s_cr",
-            tag: "#Dev",
-            isUp: true,
-            isDev: true,
-            deBug: true,
-            colorCmd: true,
-            nameCmd: true,
-            upName: "TONEX Developer"),
-        ["comicaloak#0886"] = new DevUser(
-            code: "comicaloak#0886",
-            color: "#7fd3ff",
-            userType: "s_cr",
-            tag: "#Dev",
-            isUp: true,
-            isDev: true,
-            deBug: true,
-            colorCmd: true,
-            nameCmd: true,
-            upName: "TONEX Developer")
-    };
+        var color = (value ?? "").Trim().TrimStart('#');
+        return Utils.CheckColorHex(color) ? "#" + color : fallback;
+    }
 
     public static bool IsTrustedDev(string code) => !string.IsNullOrEmpty(code) && TrustedDevCodes.Contains(code);
 
@@ -135,7 +109,7 @@ public static class DevManager
             }
 
             ApplyDevUsers();
-            Logger.Info($"Loaded {BuiltInDevUsers.Count} built-in developer(s), {RemoteDevUsers.Count} cached remote developer(s), {RemoteContributors.Count} cached contributor(s).", "DevManager");
+            Logger.Info($"Loaded {RemoteDevUsers.Count} cached remote developer(s), {RemoteContributors.Count} cached contributor(s).", "DevManager");
         }
         catch (Exception ex)
         {
@@ -240,13 +214,6 @@ public static class DevManager
         TrustedDevCodes.Clear();
         var merged = new Dictionary<string, DevUser>();
 
-        // Built-in developers are always trusted, even without a remote list entry.
-        foreach (var kvp in BuiltInDevUsers)
-        {
-            merged[kvp.Key] = kvp.Value;
-            TrustedDevCodes.Add(kvp.Key);
-        }
-
         foreach (var kvp in RemoteDevUsers)
         {
             TrustedDevCodes.Add(kvp.Key);
@@ -285,23 +252,52 @@ public static class DevManager
                 continue;
             }
 
-            bool Flag(int index)
+            bool usePermissionFlags = parts.Length > 1 && IsFlagValue(parts[1]);
+
+            bool debug = true;
+            bool up = true;
+            bool colorCmd = true;
+            bool nameCmd = true;
+            string title = "#Dev";
+            string titleColor = "#7fd3ff";
+
+            if (usePermissionFlags)
             {
-                if (parts.Length <= index) return true;
-                var value = parts[index].Trim();
-                return !(value == "0" || value.Equals("false", StringComparison.OrdinalIgnoreCase));
+                bool Flag(int index)
+                {
+                    if (parts.Length <= index) return true;
+                    var value = parts[index].Trim();
+                    return !(value == "0" || value.Equals("false", StringComparison.OrdinalIgnoreCase));
+                }
+
+                debug = Flag(1);
+                up = Flag(2);
+                colorCmd = Flag(3);
+                nameCmd = Flag(4);
+
+                if (parts.Length > 5 && !string.IsNullOrWhiteSpace(parts[5]))
+                    title = parts[5].Trim();
+                if (parts.Length > 6)
+                    titleColor = NormalizeTitleColor(parts[6], titleColor);
+            }
+            else if (parts.Length > 1)
+            {
+                if (!string.IsNullOrWhiteSpace(parts[1]))
+                    title = parts[1].Trim();
+                if (parts.Length > 2)
+                    titleColor = NormalizeTitleColor(parts[2], titleColor);
             }
 
             target[code] = new DevUser(
                 code: code,
-                color: "#7fd3ff",
+                color: titleColor,
                 userType: "s_cr",
-                tag: "#Dev",
-                isUp: Flag(2),
+                tag: title,
+                isUp: up,
                 isDev: true,
-                deBug: Flag(1),
-                colorCmd: Flag(3),
-                nameCmd: Flag(4),
+                deBug: debug,
+                colorCmd: colorCmd,
+                nameCmd: nameCmd,
                 upName: "TONEX Developer");
         }
 
