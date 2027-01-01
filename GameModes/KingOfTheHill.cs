@@ -16,7 +16,7 @@ internal class KingOfTheHill : GameModeBase
     public const int Id = 67_229_001;
     public override bool ShowTimerBar => true;
     public override int TotalTime => GameTime.GetInt();
-    public override bool OpeningHours => ShouldActive(GameMode);
+    public override bool OpeningHours => true;
 
     public static OptionItem GameTime;
     public static OptionItem PointsToWin;

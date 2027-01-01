@@ -19,7 +19,7 @@ internal class BonfireNight : GameModeBase
     private const int Id = 67_228_001;
     public override bool ShowTimerBar => true;
     public override int TotalTime => GameTime.GetInt();
-    public override bool OpeningHours => ShouldActive(GameMode);
+    public override bool OpeningHours => true;
 
     public static OptionItem GameTime;
     public static OptionItem WoodToWin;

@@ -20,7 +20,7 @@ internal class CaptureTheFlag : GameModeBase
     public Color32 Color = new(255, 3, 169, byte.MaxValue);
     public override bool ShowTimerBar => true;
     public override int TotalTime => GameTime.GetInt();
-    public override bool OpeningHours => ShouldActive(GameMode);
+    public override bool OpeningHours => true;
 
     public static OptionItem GameTime;
     public static OptionItem PointsToWin;

@@ -18,7 +18,7 @@ internal class CopsAndRobbers : GameModeBase
     public const int Id = 67_230_001;
     public override bool ShowTimerBar => true;
     public override int TotalTime => GameTime.GetInt();
-    public override bool OpeningHours => ShouldActive(GameMode);
+    public override bool OpeningHours => true;
 
     public static OptionItem GameTime;
     public static OptionItem ShowChatInGame;
