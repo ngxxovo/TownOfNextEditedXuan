@@ -5048,6 +5048,18 @@
 "ModeDescribe.Kaiyuan": "In <color=#d4af37>Kaiyuan Prosperity</color>, one <color=#d4af37>Emperor</color>, several <color=#8b4513>Attendants (crew-aligned knife carriers)</color>, the normal Impostor team according to the game's NumImpostors setting, and the remaining Crewmates are spawned.\nThe Emperor is on the Crewmate team and everyone knows who they are. The Emperor cannot be killed or recruited and cannot move outside meetings. During meetings all other votes are invalid and only the Emperor's vote decides; abstaining ends the meeting immediately.\nEvery good player the Emperor exiles advances the Impostor victory; when the configured number is reached, the Impostors win immediately.\nAttendants are crew-aligned knife carriers with kill buttons; if any Attendant dies, the Emperor dies too.\nCrewmates win by completing tasks or eliminating all Impostors. The Emperor and Attendants can use /cmd ky <message> for a private channel.",
   "Remaining.HotPotato": "Hot Potatoes: {0}",
   "Remaining.ColdPotato": "Cold Potatoes: {0}",
+  "Nian": "Nian Beast",
+  "NianInfo": "Roar to intimidate other players",
+  "NianInfoLong": "(Neutral):\nThe Nian Beast is a neutral role based on the Shapeshifter. It has no normal kill button and can only kill through Roar, intimidating every other alive player within range. Players are killed when their intimidation count reaches the configured number, with the death reason Intimidated.\nThe intimidation range is 0.5-3x the current kill distance. Intimidation counts persist for the whole game and are not reset by meetings.\nThe Nian Beast can vent.\nNote: Intimidation only accumulates and notifies; it does not freeze or slow players.",
+  "Nian_RoarButtonText": "Roar",
+  "Nian_RoarRange": "Intimidation range",
+  "Nian_KillCount": "Intimidations required to kill",
+  "Nian_RoarCooldown": "Intimidation cooldown",
+  "Nian_StunNotify": "You were intimidated by the Nian Beast ({0}/{1})",
+  "Nian_RoarUsed": "Roared and intimidated {0} player(s):",
+  "Nian_RoarNoTargets": "No other players were in range of the Roar",
+  "DeathReason.Intimidated": "Intimidated",
+  "WinnerRoleText.Nian": "Nian Beast wins!",
   "ModeHotPotato": "Gamemode: Hot Potato",
   "ModeDescribe.HotPotato": "In <color=#ff6b35>Hot Potato</color> mode, the <color=#ff6b35>Hot Potatoes</color> must pass the hot potato with their kill button, while the <color=#7fd3ff>Cold Potatoes</color> can use vents to survive. When the countdown ends, the holder dies and a random Cold Potato becomes the new Hot Potato. Passing does not reset the countdown, but the new holder always gets at least 10 seconds. The last player alive wins; if the game timer ends, all survivors win."
 }

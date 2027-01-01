@@ -5148,6 +5148,18 @@
 "ModeDescribe.Kaiyuan": "在<color=#d4af37>开元盛世</color>模式中，会生成 1 名<color=#d4af37>皇帝</color>、若干名<color=#8b4513>侍臣（带刀船员）</color>、按游戏设置数量的内鬼和其余船员。\n皇帝属于船员阵营，所有人都会知道他的身份；他无法被杀死或招募，会议外无法移动。会议中所有人的投票无效，只有皇帝的投票有效；皇帝弃票时会议立即结束。\n皇帝每驱除一名好人，都会推进内鬼阵营的胜利；达到设定数量时内鬼阵营立即获胜。\n侍臣是带刀船员，属于船员阵营，拥有击杀按钮；任意侍臣死亡时，皇帝会一同死亡。\n船员可以通过完成任务或淘汰所有内鬼获胜。皇帝与侍臣可使用 /cmd ky <消息> 进行私密交流。",
   "Remaining.HotPotato": "烫山芋：{0}",
   "Remaining.ColdPotato": "凉山芋：{0}",
+  "Nian": "年兽",
+  "NianInfo": "新年到了，该出没了",
+  "NianInfoLong": "(中立阵营):\n年兽可以使用[吼叫]来震慑其他玩家\n被震慑一定次数的玩家将被击杀",
+  "Nian_RoarButtonText": "吼叫",
+  "Nian_RoarRange": "震慑范围",
+  "Nian_KillCount": "击杀所需震慑次数",
+  "Nian_RoarCooldown": "震慑冷却时间",
+  "Nian_StunNotify": "你被年兽震慑了（{0}/{1}）",
+  "Nian_RoarUsed": "吼叫震慑了 {0} 名玩家：",
+  "Nian_RoarNoTargets": "吼叫范围内没有其他玩家",
+  "DeathReason.Intimidated": "震慑",
+  "WinnerRoleText.Nian": "年兽胜利！",
   "ModeHotPotato": "游戏模式：烫手山芋",
   "ModeDescribe.HotPotato": "在<color=#ff6b35>烫手山芋</color>模式中，<color=#ff6b35>烫山芋</color>需要用击杀按钮把烫手山芋传给<color=#7fd3ff>凉山芋</color>，凉山芋可以使用通风管求生。倒计时结束时持有者死亡，并随机从存活凉山芋中选出新的烫山芋。传递不会重置倒计时，但新持有者至少获得10秒。最后存活的玩家获胜；游戏时间耗尽时存活者获胜。"
 }
