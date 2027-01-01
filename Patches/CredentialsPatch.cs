@@ -147,7 +147,7 @@ class VersionShowerStartPatch
         Main.credentialsText += $"\r\n<color=#ffc0cb>Debug:</color><color=#f34c50>{ThisAssembly.Git.Branch}</color>(<color=#ffc0cb>{ThisAssembly.Git.Commit}</color>)";
         buildtype = "Debug";
 #endif
-        Logger.Info($"v{Main.PluginVersion}, {buildtype}:{ThisAssembly.Git.Branch}:({ThisAssembly.Git.Commit}), link [{ThisAssembly.Git.RepositoryUrl}], dirty: [{ThisAssembly.Git.IsDirty}]", "TONE version");
+        Logger.Info($"v{Main.PluginVersion}, {buildtype}:{ThisAssembly.Git.Branch}:({ThisAssembly.Git.Commit}), link [{ThisAssembly.Git.RepositoryUrl}], dirty: [{ThisAssembly.Git.IsDirty}]", "TONEX version");
 
         if (Main.IsAprilFools)
             Main.credentialsText = $"<color={Main.ModColor}>{Main.ModName}</color> - 1.0.0";
@@ -190,14 +190,6 @@ class VersionShowerStartPatch
                 SpecialEventText.color = col;
             }
         }
-        if (Main.IsTONEInitialRelease)
-        {
-            SpecialEventText.text = $"Happy Birthday to TONE!";
-            if (Utils.TryParseHtmlString(Main.ModColor, out var col))
-            {
-                SpecialEventText.color = col;
-            }
-        }
     }
 }
 // From TONX/Patches/AccountManagerPatch.cs, by KARPED1EM
@@ -208,7 +200,7 @@ public static class UpdateFriendCodeUIPatch
 
     public static void Prefix()
     {
-        var credentialsText = $"<color={Main.ModColor}>Qin-qwq</color> \u00a9 2026";
+        var credentialsText = $"<color={Main.ModColor}>Xuan-qwq</color> \u00a9 2027";
         credentialsText += "\t\t\t";
         credentialsText += $"<color={Main.ModColor}>{Main.ModName}</color> - {Main.PluginDisplayVersion}";
 
@@ -217,7 +209,7 @@ public static class UpdateFriendCodeUIPatch
         if (friendCode && !VersionShower)
         {
             VersionShower = Object.Instantiate(friendCode, friendCode.transform.parent);
-            VersionShower.name = "TONE Version Shower";
+            VersionShower.name = "TONEX Version Shower";
             VersionShower.transform.localPosition = friendCode.transform.localPosition + new Vector3(3.2f, 0f, 0f);
             VersionShower.transform.localScale *= 1.7f;
             var tmp = VersionShower.GetComponent<TextMeshPro>();
