@@ -55,8 +55,8 @@ public class Main : BasePlugin
     public static ConfigEntry<string> DebugKeyInput { get; private set; }
 
     public const string PluginGuid = "com.ngxxovo.tonex";
-    public const string PluginVersion = "1.0.0";
-    public const string PluginDisplayVersion = "1.0.0";
+    public const string PluginVersion = "1.1.0";
+    public const string PluginDisplayVersion = "1.1.0";
     public const int ExtraPluginVersion = 0; // Add Beta version number × 100
     public static readonly List<(int year, int month, int day, int revision)> SupportedVersionAU =
         [
@@ -1083,6 +1083,7 @@ public enum CustomRoles
     War,
     Werewolf,
     Workaholic,
+    Nian,
 
     //Coven
     Coven,
@@ -1295,6 +1296,7 @@ public enum CustomWinner
     Medusa = CustomRoles.Medusa,
     Spiritcaller = CustomRoles.Spiritcaller,
     Glitch = CustomRoles.Glitch,
+    Nian = CustomRoles.Nian,
     PlagueDoctor = CustomRoles.PlagueDoctor,
     PunchingBag = CustomRoles.PunchingBag,
     Doomsayer = CustomRoles.Doomsayer,
