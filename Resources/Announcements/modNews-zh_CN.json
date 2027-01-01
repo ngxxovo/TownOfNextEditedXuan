@@ -4,7 +4,7 @@
       "Number": "130000",
       "Title": "Town Of Next Edited Xuan v1.0.0",
       "Subtitle": "<i>恭喜发财</i>",
-      "Short": "v1.0.0",
+      "Short": "TONEX v1.0.0",
       "Body": [
         "基于 Among Us v19.1",
         "基于 Town Of Next Edited",
@@ -23,14 +23,15 @@
       "Number": "130001",
       "Title": "Town Of Next Edited Xuan v1.1.0",
       "Subtitle": "新年快乐",
-      "Short": "v1.1.0",
+      "Short": "TONEX v1.1.0",
       "Body": [
         "## 对应官方版本",
         "- 基于 Among Us v19.1",
         "## 新增",
         "- 职业：年兽",
         "## 更改",
-        "- 开放所有游戏模式"
+        "- 开放所有游戏模式",
+        "- 将年份从2026更改为2027"
       ],
       "Date": "2027-01-01T12:00:00+08:00"
     }

@@ -4,7 +4,7 @@
       "Number": "130000",
       "Title": "Town Of Next Edited Xuan v1.0.0",
       "Subtitle": "<i>Wishing you prosperity!</i>",
-      "Short": "v1.0.0",
+      "Short": "TONEX v1.0.0",
       "Body": [
         "Based on Among Us v19.1",
         "Based on Town Of Next Edited",
@@ -23,14 +23,15 @@
       "Number": "130001",
       "Title": "Town Of Next Edited Xuan v1.1.0",
       "Subtitle": "Happy New Year",
-      "Short": "v1.1.0",
+      "Short": "TONEX v1.1.0",
       "Body": [
         "## Corresponding official version",
         "- Based on Among Us v19.1",
         "## Added",
         "- Role: Nian Beast",
         "## Changed",
-        "- All game modes unlocked"
+        "- All game modes unlocked",
+        "- Changed the year from 2026 to 2027"
       ],
       "Date": "2027-01-01T12:00:00+08:00"
     }
